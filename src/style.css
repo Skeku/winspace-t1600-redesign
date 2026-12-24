@@ -25,6 +25,16 @@
   font-display: swap;
 }
 
+/* Archivo Variable (OFL), wdth + wght axes, subset to the hero word: "T1600 ULTRA" */
+@font-face {
+  font-family: 'Archivo Variable';
+  src: url('/fonts/Archivo-Hero.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  unicode-range: U+0020, U+0030-0031, U+0036, U+0041, U+004C, U+0052, U+0054-0055;
+}
+
 :root {
   --obsidian: #0b0a08;
   --obsidian-raised: #16130c;
@@ -35,8 +45,8 @@
   --gold-ink: #141005;
   --hairline: rgba(242, 239, 232, 0.14);
   --hairline-gold: rgba(20, 16, 5, 0.2);
-  --font-display: 'Raveo Display', 'Archivo Variable', sans-serif;
-  --font-ui: 'Raveo', 'Space Grotesk', system-ui, sans-serif;
+  --font-display: 'Raveo Display', sans-serif;
+  --font-ui: 'Raveo', system-ui, sans-serif;
   --nav-h: 72px;
   --footer-h: 46vh;
   /* page grid: one gutter, one container width, everywhere */

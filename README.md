@@ -18,7 +18,7 @@ A cinematic scrolltelling landing page for the Winspace T1600 Ultra road bike, b
 | Animation | [GSAP 3 + ScrollTrigger](https://gsap.com) | Scroll choreography, pinning, scrubbed timelines |
 | Smooth scroll | [Lenis](https://github.com/darkroomengineering/lenis) (driven by GSAP's ticker) | Inertia scroll that ScrollTrigger stays in sync with |
 | WebGL | [Three.js](https://threejs.org) (lazy chunks) | Hero gold-dust particles, footer particle wordmark, wind shader |
-| Type | [Raveo](https://github.com/jakubfoglar/raveo) (self-hosted woff2), [Archivo Variable](https://fonts.google.com/specimen/Archivo), [Caveat](https://fonts.google.com/specimen/Caveat) via [Fontsource](https://fontsource.org) | Display + UI + handwriting |
+| Type | [Raveo](https://github.com/jakubfoglar/raveo) (self-hosted woff2), [Archivo Variable](https://fonts.google.com/specimen/Archivo) (hero-only subset), [Caveat](https://fonts.google.com/specimen/Caveat) via [Fontsource](https://fontsource.org) | Display + UI + handwriting |
 | Dev server | [Express](https://expressjs.com) | Vite middleware in dev, static `dist/` in prod |
 | Media pipeline | [ffmpeg-static](https://github.com/eugeneware/ffmpeg-static) (`npm run prepare-videos`) | Re-encodes raw generated video for the web |
 | Generated media | [Magnific](https://www.magnific.com) | Product-referenced imagery and video for the exercise |
@@ -37,7 +37,8 @@ A cinematic scrolltelling landing page for the Winspace T1600 Ultra road bike, b
 - **Race geometry:** bento with the official geometry chart, size selector wired to real
   per-size data, and an interactive radar chart comparing ride character against rival
   superbikes (togglable series, validated categorical palette, illustrative data).
-- **Get closer:** accordion gallery with lightbox zoom at native resolution.
+- **Get closer:** accordion gallery on ~1600px files; the lightbox opens on that same file
+  and swaps to the native 5472px one once it is decoded.
 - **Built against the wind:** full-bleed dusk scene with scrubbed zoom parallax and a
   WebGL wind shader (two layers of fbm-advected filaments, screen-blended).
 - **Riders are talking:** infinite draggable phone-mockup marquee with momentum and an
@@ -76,7 +77,11 @@ Things this project does that are worth stealing:
    `transform` (no `filter: blur` layers).
 7. **Cache immutable assets hard.** Hashed `/assets/*` get `max-age=31536000, immutable`;
    media gets a week (see `netlify.toml`).
-8. **quickTo gotcha:** killing a `gsap.quickTo` tween with `overwrite` breaks it silently;
+8. **Serve the size you paint.** The gallery used to decode five 20 MP photos mid-scroll.
+   `srcset` now caps the strips at 1600px and the native files load only in the lightbox.
+9. **Subset the one-word font.** Archivo only sets "T1600 ULTRA": nine glyphs with both
+   variable axes intact went from **90 KB to 6.7 KB**.
+10. **quickTo gotcha:** killing a `gsap.quickTo` tween with `overwrite` breaks it silently;
    if another tween must own the property temporarily, recreate the quickTo afterwards.
 
 ## Accessibility
@@ -105,13 +110,22 @@ npm run start      # serve dist/
 npm run prepare-videos  # re-encode raw video sources (needs assets-raw/, not in repo)
 ```
 
+Derived assets, only needed when their source changes:
+
+```bash
+# gallery strips, for each detail-N.webp and each width (1080, 1600)
+cwebp -q 82 -m 6 -sharp_yuv -resize 1600 0 public/img/detail-1.webp -o public/img/detail-1-1600.webp
+# hero font subset (fonttools[woff]); extend --text and the unicode-range if the word changes
+pyftsubset node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2 \
+  --text="T1600 ULTRA" --layout-features='*' --flavor=woff2 --output-file=public/fonts/Archivo-Hero.woff2
+```
+
 ## Credits
 
 - Design and build: **Armando Sotoca** ([@Skeku](https://x.com/Skeku))
 - [Raveo](https://github.com/jakubfoglar/raveo) typeface by Jakub Foglar (free license)
-- [Archivo](https://fonts.google.com/specimen/Archivo), [Caveat](https://fonts.google.com/specimen/Caveat)
-  and [Space Grotesk](https://fonts.google.com/specimen/Space+Grotesk) served via
-  [Fontsource](https://fontsource.org)
+- [Archivo](https://fonts.google.com/specimen/Archivo) and [Caveat](https://fonts.google.com/specimen/Caveat)
+  via [Fontsource](https://fontsource.org)
 - Product photography and specs from [winspace.cc](https://www.winspace.cc) (property of Winspace)
 - All other imagery and video (orbit film, mosaic clips, rider stories, dusk scene) was
   generated with [Magnific](https://www.magnific.com) for this exercise

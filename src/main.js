@@ -1,7 +1,4 @@
 import './style.css'
-import '@fontsource-variable/archivo/wdth.css'
-import '@fontsource/space-grotesk'
-import '@fontsource/space-grotesk/500.css'
 import '@fontsource/caveat/500.css'
 import '@fontsource/caveat/700.css'
 import gsap from 'gsap'
@@ -40,9 +37,19 @@ const lightboxStage = document.querySelector('.lightbox-stage')
 const lightboxClose = document.querySelector('.lightbox-cerrar')
 let lightboxLastFocus = null
 
-function openLightbox(src, alt, trigger) {
-  lightboxImg.src = src
-  lightboxImg.alt = alt
+/* Opens on the strip's own ~1600px file (already decoded), then swaps to the
+   native file once it is ready to paint. The markup fixes sizes="5472px", so
+   both files lay out as the native photo would and the swap never jumps. */
+function openLightbox(img, trigger) {
+  const full = img.dataset.full
+  lightboxImg.srcset = `${img.currentSrc || img.src} 1600w`
+  lightboxImg.alt = img.alt
+  lightboxImg.dataset.full = full
+  const native = new Image()
+  native.src = full
+  native.decode().then(() => {
+    if (!lightbox.hidden && lightboxImg.dataset.full === full) lightboxImg.srcset = `${full} 5472w`
+  }).catch(() => {}) // the strip's file stays up if the native one fails
   lightboxLastFocus = trigger
   lightbox.hidden = false
   document.documentElement.style.overflow = 'hidden'
@@ -86,8 +93,7 @@ document.querySelectorAll('.strip').forEach((strip) => {
   strip.addEventListener('focus', activate)
   strip.addEventListener('click', () => {
     if (strip.classList.contains('is-active')) {
-      const img = strip.querySelector('img')
-      openLightbox(img.src, img.alt, strip)
+      openLightbox(strip.querySelector('img'), strip)
     } else {
       activate()
     }
