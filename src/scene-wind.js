@@ -52,7 +52,7 @@ const FRAG = /* glsl */ `
     float n2 = fbm(vec2(uv.x * 1.3 - uTime * 0.45 + 7.0, uv.y * 6.0 + wobble * 0.6));
     float streak2 = smoothstep(0.52, 0.9, n2);
     // strongest through the middle band, faded at top and bottom edges
-    float band = smoothstep(0.02, 0.28, uv.y) * smoothstep(0.98, 0.62, uv.y);
+    float band = smoothstep(0.02, 0.28, uv.y) * (1.0 - smoothstep(0.62, 0.98, uv.y));
     float a = (streak * 0.55 + streak2 * 0.35) * band;
     vec3 warm = mix(vec3(0.9, 0.84, 0.7), vec3(0.82, 0.66, 0.3), 0.4);
     gl_FragColor = vec4(warm * a, a);
