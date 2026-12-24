@@ -110,7 +110,8 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 }
 
 .section-title {
-  font-size: clamp(4rem, 9.5vw, 7.5rem);
+  /* 16vw: under 400px "GEOMETRY" at 4rem is wider than the screen */
+  font-size: clamp(min(4rem, 16vw), 9.5vw, 7.5rem);
   margin-bottom: clamp(2.5rem, 6vh, 4rem);
 }
 
@@ -180,7 +181,8 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   text-transform: uppercase;
   letter-spacing: -0.032em;
   line-height: 1.02;
-  font-size: clamp(2.6rem, 7.5vh, 5.2rem);
+  /* 8.4vw: the longest label ("Pitch your partner", 10.3em) still fits the width */
+  font-size: min(clamp(2.6rem, 7.5vh, 5.2rem), 8.4vw);
   color: var(--bone-dim);
   transition: color 0.3s var(--ease-out), transform 0.4s var(--ease-out);
   width: max-content;
@@ -961,6 +963,9 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   background: #efe8d8;
   color: var(--gold-ink);
   padding: clamp(6rem, 14vh, 10rem) var(--gutter);
+  /* the card fan is wider than a phone: unclipped it widens the whole page
+     and pushes the fixed nav, menu button included, off screen */
+  overflow-x: clip;
 }
 
 .pitch .section-title { font-size: clamp(2.6rem, 5vw, 4.2rem); }
@@ -1376,7 +1381,7 @@ body::after {
 
 .pitch-inner { grid-template-columns: 1fr; }
   .pitch-stack { height: clamp(380px, 52vh, 460px); }
-  .menu-list a { font-size: clamp(2rem, 6vh, 3.2rem); }
+  .menu-list a { font-size: min(clamp(2rem, 6vh, 3.2rem), 8.4vw); }
 }
 
 /* ============ reduced motion ============ */
